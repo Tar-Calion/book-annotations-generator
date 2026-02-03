@@ -95,6 +95,7 @@ def process_chapter(chapter_path: Path, prompt_path: Path, ks_path: Path, annota
 def main():
     parser = argparse.ArgumentParser(description="Generate annotations with Gemini.")
     parser.add_argument("--chapters", help="Comma-separated chapter file names (e.g., part-01-chapter-01.txt).", default="")
+    parser.add_argument("--from-chapter", help="Start from this chapter (inclusive) and process the rest in sorted order.", default="")
     parser.add_argument("--all", action="store_true", help="Process all chapters.")
     parser.add_argument("--model", default="gemini-3-pro-preview", help="Gemini model name.")
     args = parser.parse_args()
@@ -111,13 +112,24 @@ def main():
     prompt_path = root / "prompt.txt"
     ks_path = root / "data" / "knowledge_store.json"
 
-    if args.all:
+    if args.chapters and (args.all or args.from_chapter):
+        raise SystemExit("Use either --chapters or --from-chapter/--all, not both.")
+
+    if args.all or args.from_chapter:
         chapter_paths = sorted(chapters_dir.glob("part-*-chapter-*.txt"))
     else:
         if not args.chapters:
-            raise SystemExit("Provide --chapters or use --all.")
+            raise SystemExit("Provide --chapters or use --all/--from-chapter.")
         names = [name.strip() for name in args.chapters.split(",") if name.strip()]
         chapter_paths = [chapters_dir / name for name in names]
+
+    if args.from_chapter:
+        start_name = args.from_chapter.strip()
+        names_sorted = [p.name for p in chapter_paths]
+        if start_name not in names_sorted:
+            raise SystemExit(f"Start chapter not found in list: {start_name}")
+        start_idx = names_sorted.index(start_name)
+        chapter_paths = chapter_paths[start_idx:]
 
     missing = [p for p in chapter_paths if not p.exists()]
     if missing:

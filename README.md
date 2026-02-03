@@ -29,6 +29,8 @@ From the project root:
   - Multiple: `python tools/annotate.py --chapters part-01-chapter-01.txt,part-01-chapter-02.txt`
 - Run all chapters:
   - `python tools/annotate.py --all`
+- Run from a specific chapter to the end (sorted order):
+  - `python tools/annotate.py --from-chapter part-02-chapter-05.txt`
 - Choose a model (default `gemini-3-pro-preview`):
   - `python tools/annotate.py --chapters part-01-chapter-01.txt --model gemini-1.5-flash`
 

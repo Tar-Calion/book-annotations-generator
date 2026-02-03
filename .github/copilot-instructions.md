@@ -3,7 +3,7 @@
 ## Repository overview
 - Purpose: Generate German-language chapter annotations for a book using Google Gemini, with a cumulative knowledge store to avoid repeating explanations.
 - Stack: Python 3.10+; relies on `google-genai` and `python-dotenv`. No frontend, no compiled assets, no DB.
-- Size/layout: Small scripting repo. Key files: `tools/annotate.py`, `prompt.txt`, utilities under `data/` for text prep, outputs in `data/annotations/` (gitignored by default via root .gitignore entry for `data`).
+- Size/layout: Small scripting repo. Key files: `tools/annotate.py`, `prompt.txt`, outputs in `data/annotations/` (gitignored by default via root .gitignore entry for `data`).
 
 ## Project layout (paths relative to repo root)
 - `tools/annotate.py` — main CLI: builds prompt (using `prompt.txt` + knowledge store + chapter text), calls Gemini, writes plain-text annotations, merges knowledge store.
@@ -23,12 +23,13 @@
 - Note: `.gitignore` currently ignores `.env`, `.venv`, and `data/` (so new files under `data` will be untracked unless forced).
 
 ## Running annotation workflow
-1) Ensure chapters exist under `data/chapters/` (e.g., `part-01-chapter-01.txt`). You may need to create these manually or via a separate script (not provided).
+1) Ensure chapters exist under `data/chapters/` (e.g., `part-01-chapter-01.txt`).
 2) Generate annotations:
-   - Specific chapters: `python tools/annotate.py --chapters part-01-chapter-01.txt`
-   - Multiple: `python tools/annotate.py --chapters part-01-chapter-01.txt,part-01-chapter-02.txt`
-   - All: `python tools/annotate.py --all`
-   - Choose model (default `gemini-3-pro-preview`): add `--model gemini-1.5-flash` or similar.
+  - Specific chapters: `python tools/annotate.py --chapters part-01-chapter-01.txt`
+  - Multiple: `python tools/annotate.py --chapters part-01-chapter-01.txt,part-01-chapter-02.txt`
+  - All: `python tools/annotate.py --all`
+  - From a specific chapter onward: `python tools/annotate.py --from-chapter part-02-chapter-05.txt`
+  - Choose model (default `gemini-3-pro-preview`): add `--model gemini-1.5-flash` or similar.
 3) Outputs land in `data/annotations/` using the chapter filename; knowledge store updates in `data/knowledge_store.json` if new terms are found.
 
 ## Validation and cautions
@@ -42,5 +43,5 @@
 - Install deps: `python -m pip install google-genai python-dotenv`
 - Set key: `.env` with `GEMINI_API_KEY=...`
 - Prepare chapters
-- Run: `python tools/annotate.py --chapters part-01-chapter-01.txt`
+- Run: `python tools/annotate.py --chapters part-01-chapter-01.txt` (or `--all` / `--from-chapter <file>`) 
 - Outputs: `data/annotations/`; knowledge: `data/knowledge_store.json`
