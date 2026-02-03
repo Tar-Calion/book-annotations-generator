@@ -12,7 +12,6 @@
 - `data/chapters/` — per-chapter slices (`part-XX-chapter-YY.txt`).
 - `data/annotations/` — annotation outputs (plain text, one per chapter).
 - `data/knowledge_store.json` — cumulative explained terms; merged case-insensitively.
-- Utilities: `data/split_chapters.py` (split book), `data/strip_leading.py` (trim leading spaces).
 - Virtual env (if present): `.venv/` (gitignored). Secrets: `.env` (gitignored).
 
 ## Environment setup (do this first)
@@ -24,9 +23,7 @@
 - Note: `.gitignore` currently ignores `.env`, `.venv`, and `data/` (so new files under `data` will be untracked unless forced).
 
 ## Running annotation workflow
-1) Ensure chapters exist; if missing, run:
-   - `python data/split_chapters.py`
-   - `python data/strip_leading.py`
+1) Ensure chapters exist under `data/chapters/` (e.g., `part-01-chapter-01.txt`). You may need to create these manually or via a separate script (not provided).
 2) Generate annotations:
    - Specific chapters: `python tools/annotate.py --chapters part-01-chapter-01.txt`
    - Multiple: `python tools/annotate.py --chapters part-01-chapter-01.txt,part-01-chapter-02.txt`
@@ -44,6 +41,6 @@
 ## Quick reference
 - Install deps: `python -m pip install google-genai python-dotenv`
 - Set key: `.env` with `GEMINI_API_KEY=...`
-- Prepare chapters: `python data/split_chapters.py` then `python data/strip_leading.py`
+- Prepare chapters
 - Run: `python tools/annotate.py --chapters part-01-chapter-01.txt`
 - Outputs: `data/annotations/`; knowledge: `data/knowledge_store.json`

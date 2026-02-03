@@ -3,8 +3,6 @@
 Generate chapter-level annotations (in German) for a book using Gemini with a reusable knowledge store.
 
 ## What it does
-- Splits the source book into per-chapter files under `data/chapters` (via `data/split_chapters.py`).
-- Normalizes chapter text (leading spaces removal via `data/strip_leading.py`).
 - Builds a prompt from `prompt.txt`, the current chapter, and a cumulative knowledge store (`data/knowledge_store.json`).
 - Calls Gemini to get JSON annotations, formats them to readable text, saves them to `data/annotations`, and updates the knowledge store.
 
@@ -15,8 +13,6 @@ Generate chapter-level annotations (in German) for a book using Gemini with a re
 - `data/chapters/` — chapter slices (`part-XX-chapter-YY.txt`).
 - `data/annotations/` — human-readable annotation outputs per chapter.
 - `data/knowledge_store.json` — cumulative terms already explained to avoid repetition.
-- `data/split_chapters.py` — utility to split the book into chapters.
-- `data/strip_leading.py` — utility to trim leading whitespace from chapter files.
 
 ## Prerequisites
 - Python 3.10+
@@ -40,5 +36,4 @@ Outputs appear in `data/annotations/` with the same filenames as the chapter inp
 
 ## Notes
 - Keep `.env` private; it is gitignored.
-- If `data/chapters` is missing, re-run `python data/split_chapters.py` and then `python data/strip_leading.py`.
 - The tool expects Gemini to return valid JSON matching the schema described in `prompt.txt`; malformed responses will raise JSON parse errors.
