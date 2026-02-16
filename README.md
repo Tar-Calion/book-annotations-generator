@@ -33,6 +33,9 @@ From the project root:
   - `python tools/annotate.py --from-chapter part-02-chapter-05.txt`
 - Choose a model (default `gemini-3-pro-preview`):
   - `python tools/annotate.py --chapters part-01-chapter-01.txt --model gemini-1.5-flash`
+- Limit how many knowledge entries are sent to the model (0 allowed):
+  - `python tools/annotate.py --all --knowledge-store-size 200`
+  - `python tools/annotate.py --chapters part-01-chapter-01.txt --knowledge-store-size 0`
 
 Outputs appear in `data/annotations/` with the same filenames as the chapter inputs. The knowledge store updates automatically when new terms are found.
 

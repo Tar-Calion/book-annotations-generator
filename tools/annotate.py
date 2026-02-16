@@ -124,10 +124,24 @@ def merge_knowledge_store(store, new_entries):
     return list(existing.values()), changed
 
 
-def process_chapter(chapter_path: Path, prompt_path: Path, ks_path: Path, annotations_dir: Path, api_key: str, model: str):
+def process_chapter(
+    chapter_path: Path,
+    prompt_path: Path,
+    ks_path: Path,
+    annotations_dir: Path,
+    api_key: str,
+    model: str,
+    knowledge_store_size,
+):
     knowledge_store = load_knowledge_store(ks_path)
+    if knowledge_store_size is None:
+        knowledge_for_prompt = knowledge_store
+    elif knowledge_store_size == 0:
+        knowledge_for_prompt = []
+    else:
+        knowledge_for_prompt = knowledge_store[-knowledge_store_size:]
     chapter_text = chapter_path.read_text(encoding="utf-8")
-    prompt = build_prompt(prompt_path, knowledge_store, chapter_text)
+    prompt = build_prompt(prompt_path, knowledge_for_prompt, chapter_text)
     raw = call_gemini(api_key, model, prompt)
     annotations, new_ks = parse_response(raw)
     out_text = format_annotations(annotations)
@@ -146,6 +160,12 @@ def main():
     parser.add_argument("--from-chapter", help="Start from this chapter (inclusive) and process the rest in sorted order.", default="")
     parser.add_argument("--all", action="store_true", help="Process all chapters.")
     parser.add_argument("--model", default="gemini-3-pro-preview", help="Gemini model name.")
+    parser.add_argument(
+        "--knowledge-store-size",
+        type=int,
+        default=None,
+        help="If set, only send the latest N knowledge entries to the model (0 = send none).",
+    )
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
@@ -179,6 +199,9 @@ def main():
         start_idx = names_sorted.index(start_name)
         chapter_paths = chapter_paths[start_idx:]
 
+    if args.knowledge_store_size is not None and args.knowledge_store_size < 0:
+        raise SystemExit("--knowledge-store-size must be >= 0.")
+
     missing = [p for p in chapter_paths if not p.exists()]
     if missing:
         missing_list = ", ".join(p.name for p in missing)
@@ -186,7 +209,13 @@ def main():
 
     for chapter_path in chapter_paths:
         out_file, ann_count, new_ks_count, changed = process_chapter(
-            chapter_path, prompt_path, ks_path, annotations_dir, api_key, args.model
+            chapter_path,
+            prompt_path,
+            ks_path,
+            annotations_dir,
+            api_key,
+            args.model,
+            args.knowledge_store_size,
         )
         print(
             f"{chapter_path.name}: {ann_count} Annotationen, {new_ks_count} neue Wissenseintraege, Ausgabe -> {out_file}"
