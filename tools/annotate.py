@@ -209,6 +209,14 @@ def main():
         missing_list = ", ".join(p.name for p in missing)
         raise SystemExit(f"Missing chapter files: {missing_list}")
 
+    # Log parameters after parsing and validation (print only CLI args)
+    print("INFO: Parameters after parsing and validation:")
+    print(f"  chapters={args.chapters!r}")
+    print(f"  from_chapter={args.from_chapter!r}")
+    print(f"  all={args.all}")
+    print(f"  model={args.model}")
+    print(f"  knowledge_store_size={args.knowledge_store_size}")
+
     for chapter_path in chapter_paths:
         out_file, ann_count, new_ks_count, changed = process_chapter(
             chapter_path,
