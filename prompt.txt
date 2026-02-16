@@ -26,7 +26,7 @@ Erstelle Annotationen für ein Buchkapitel (über 100 Jahre alt, England) und gi
     *   Erstelle **KEINE** neue Annotation, wenn der Begriff dort bereits gelistet ist (außer der Kontext ist völlig neu).
     *   Erstelle **NUR** Annotationen für neue Konzepte.
 
-3.  **JSON-Ausgabe:** Erstelle ein *einziges* JSON-Objekt, das zwei Listen enthält.
+3.  **JSON-Ausgabe:** Erstelle ein *einziges* JSON-Objekt mit einer Liste `annotations`. Jeder Eintrag enthält das Zitat, die Erklärung und optional neue Wissenseinträge genau für dieses Zitat.
 
 **Spezifikation des Ausgabeformats (JSON):**
 
@@ -38,13 +38,13 @@ Struktur:
   "annotations": [
     {
       "quote": "Das Zitat aus dem Text",
-      "explanation": "Ausführliche Erklärung für den Leser, Kontextualisierung"
-    }
-  ],
-  "new_knowledge_store": [
-    {
-      "term": "Der erklärte Begriff",
-      "summary": "Sehr kurze Zusammenfassung (max 15 Wörter) für zukünftige Prompts"
+      "explanation": "Ausführliche Erklärung für den Leser, Kontextualisierung",
+      "new_terms": [
+        {
+          "term": "Der erklärte Begriff",
+          "summary": "Sehr kurze Zusammenfassung (max 15 Wörter) für zukünftige Prompts"
+        }
+      ]
     }
   ]
 }

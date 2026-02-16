@@ -8,6 +8,39 @@ from google import genai
 from google.genai import types
 
 
+RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "annotations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "quote": {"type": "string", "description": "Direct quote from the chapter."},
+                    "explanation": {"type": "string", "description": "Detailed explanation / context."},
+                    "new_terms": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "term": {"type": "string", "description": "Term to store in knowledge base."},
+                                "summary": {
+                                    "type": "string",
+                                    "description": "Short (<=15 words) summary for future prompts.",
+                                },
+                            },
+                            "required": ["term", "summary"],
+                        },
+                    },
+                },
+                "required": ["quote", "explanation", "new_terms"],
+            },
+        }
+    },
+    "required": ["annotations"],
+}
+
+
 def load_knowledge_store(path: Path):
     if path.exists():
         try:
@@ -33,6 +66,10 @@ def call_gemini(api_key: str, model: str, prompt: str) -> str:
     resp = client.models.generate_content(
         model=model,
         contents=[types.Content(role="user", parts=[types.Part(text=prompt)])],
+        config={
+            "response_mime_type": "application/json",
+            "response_json_schema": RESPONSE_SCHEMA,
+        },
     )
     return resp.text
 
@@ -40,7 +77,12 @@ def call_gemini(api_key: str, model: str, prompt: str) -> str:
 def parse_response(text: str):
     data = json.loads(text)
     annotations = data.get("annotations", [])
-    new_ks = data.get("new_knowledge_store", [])
+    # Aggregate new terms from each annotation
+    new_ks = []
+    for ann in annotations:
+        for entry in ann.get("new_terms", []) or []:
+            if isinstance(entry, dict):
+                new_ks.append(entry)
     return annotations, new_ks
 
 
@@ -49,11 +91,17 @@ def format_annotations(annotations) -> str:
     for idx, item in enumerate(annotations, 1):
         quote = item.get("quote", "").strip()
         explanation = item.get("explanation", "").strip()
+        new_terms = item.get("new_terms", []) or []
         lines.append(f"Annotation {idx}:")
         if quote:
             lines.append(f"Zitat: {quote}")
         if explanation:
             lines.append(f"Erklaerung: {explanation}")
+        for term_entry in new_terms:
+            term = term_entry.get("term", "").strip()
+            summary = term_entry.get("summary", "").strip()
+            if term or summary:
+                lines.append(f"Neuer Begriff: {term} — {summary}")
         lines.append("")
     if not lines:
         lines.append("Keine neuen Annotationen.")
