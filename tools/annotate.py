@@ -131,10 +131,12 @@ def process_chapter(
     annotations_dir: Path,
     api_key: str,
     model: str,
-    knowledge_store_size,
+    knowledge_store_size: int,
 ):
     knowledge_store = load_knowledge_store(ks_path)
-    if knowledge_store_size is None:
+    # knowledge_store_size semantics:
+    # -1 => send all entries; 0 => send none; >0 => send latest N entries
+    if knowledge_store_size == -1:
         knowledge_for_prompt = knowledge_store
     elif knowledge_store_size == 0:
         knowledge_for_prompt = []
@@ -163,8 +165,8 @@ def main():
     parser.add_argument(
         "--knowledge-store-size",
         type=int,
-        default=None,
-        help="If set, only send the latest N knowledge entries to the model (0 = send none).",
+        default=20,
+        help="How many latest knowledge entries to send to the model (default: 20). Use -1 to send all, 0 to send none.",
     )
     args = parser.parse_args()
 
@@ -199,8 +201,8 @@ def main():
         start_idx = names_sorted.index(start_name)
         chapter_paths = chapter_paths[start_idx:]
 
-    if args.knowledge_store_size is not None and args.knowledge_store_size < 0:
-        raise SystemExit("--knowledge-store-size must be >= 0.")
+    if args.knowledge_store_size < -1:
+        raise SystemExit("--knowledge-store-size must be -1 (all) or >= 0.")
 
     missing = [p for p in chapter_paths if not p.exists()]
     if missing:

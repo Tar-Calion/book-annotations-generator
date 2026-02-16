@@ -36,6 +36,7 @@ From the project root:
 - Limit how many knowledge entries are sent to the model (0 allowed):
   - `python tools/annotate.py --all --knowledge-store-size 200`
   - `python tools/annotate.py --chapters part-01-chapter-01.txt --knowledge-store-size 0`
+  - Default is `20` entries; use `-1` to send the entire knowledge store.
 
 Outputs appear in `data/annotations/` with the same filenames as the chapter inputs. The knowledge store updates automatically when new terms are found.
 
